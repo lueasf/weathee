@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>weathee.art</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background: #0a0a0a;
+            font-family: 'Courier New', monospace;
+            color: #888;
+        }
+        .container {
+            text-align: center;
+            padding: 2rem;
+        }
+        h1 {
+            font-size: 1rem;
+            font-weight: normal;
+            letter-spacing: 0.3em;
+            margin-bottom: 2rem;
+            color: #555;
+        }
+        .artwork {
+            max-width: 90vmin;
+            max-height: 90vmin;
+            border-radius: 4px;
+        }
+        .info {
+            margin-top: 2rem;
+            font-size: 0.75rem;
+            color: #444;
+        }
+        .weather {
+            margin-top: 0.5rem;
+            font-size: 0.7rem;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WEATHEE.ART</h1>
+        <img src="output/eigenvalues_20260205_232254.png" alt="Eigenvalue art" class="artwork">
+        <p class="info">2026-02-05 23:22:55</p>
+        <p class="weather">Paris — 9.7°C — light intensity drizzle</p>
+    </div>
+    <script>
+        // Auto-refresh every 5 minutes
+        setTimeout(() => location.reload(), 5 * 60 * 1000);
+    </script>
+</body>
+</html>

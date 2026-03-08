@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>weathee.art</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            background: #0a0a0a;
+            font-family: 'Courier New', monospace;
+            color: #888;
+            padding: 2rem;
+        }
+
+        .container {
+            text-align: center;
+            max-width: 1000px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        h1 {
+            font-size: 1rem;
+            font-weight: normal;
+            letter-spacing: 0.3em;
+            margin-bottom: 1.5rem;
+            color: #555;
+        }
+
+        .search-box {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 2rem;
+            justify-content: center;
+        }
+
+        input {
+            padding: 0.6rem 1rem;
+            border: 1px solid #333;
+            background: #111;
+            color: #888;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            border-radius: 2px;
+            outline: none;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            border-color: #555;
+            color: #aaa;
+        }
+
+        button {
+            padding: 0.6rem 1.5rem;
+            border: 1px solid #333;
+            background: transparent;
+            color: #888;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            cursor: pointer;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+
+        button:hover:not(:disabled) {
+            border-color: #555;
+            color: #aaa;
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: default;
+        }
+
+        .artwork-section {
+            margin-bottom: 2rem;
+        }
+
+        .artwork {
+            max-width: 100%;
+            max-height: 600px;
+            border-radius: 4px;
+            margin-bottom: 1rem;
+        }
+
+        .info {
+            margin-bottom: 0.5rem;
+            font-size: 0.75rem;
+            color: #444;
+        }
+
+        .weather {
+            font-size: 0.7rem;
+            color: #333;
+            margin-bottom: 1rem;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 0.5rem;
+            justify-content: center;
+            margin-bottom: 1rem;
+        }
+
+        .loading {
+            display: none;
+            font-size: 0.85rem;
+            color: #555;
+            margin: 1rem 0;
+        }
+
+        .error {
+            color: #d9534f;
+            padding: 1rem;
+            border: 1px solid #d9534f;
+            border-radius: 2px;
+            margin: 1rem 0;
+            display: none;
+        }
+
+        #artworkContainer {
+            display: none;
+        }
+
+        #artworkContainer.visible {
+            display: block;
+        }
+
+        /* Gallery */
+        .gallery {
+            margin-top: 3rem;
+            padding-top: 2rem;
+            border-top: 1px solid #222;
+        }
+
+        .gallery h3 {
+            font-size: 0.85rem;
+            color: #555;
+            margin-bottom: 1rem;
+            letter-spacing: 0.1em;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            gap: 1rem;
+            margin-bottom: 2rem;
+        }
+
+        .gallery-item {
+            cursor: pointer;
+            border: 1px solid #222;
+            border-radius: 2px;
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        .gallery-item:hover {
+            border-color: #444;
+            transform: scale(1.05);
+        }
+
+        .gallery-item img {
+            width: 100%;
+            height: 120px;
+            object-fit: cover;
+        }
+
+        .gallery-item-label {
+            font-size: 0.65rem;
+            padding: 0.4rem;
+            background: #111;
+            color: #666;
+        }
+
+        /* Footer */
+        footer {
+            margin-top: 4rem;
+            padding-top: 2rem;
+            border-top: 1px solid #222;
+            font-size: 0.85rem;
+            color: #666;
+            line-height: 1.8;
+            text-align: left;
+            max-width: 700px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        footer h4 {
+            font-size: 0.9rem;
+            color: #777;
+            margin-bottom: 0.8rem;
+            letter-spacing: 0.05em;
+        }
+
+        footer p {
+            margin-bottom: 0.8rem;
+        }
+
+        footer a {
+            color: #777;
+            text-decoration: underline;
+            transition: color 0.2s;
+        }
+
+        footer a:hover {
+            color: #999;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>WEATHEE.ART</h1>
+        <p style="font-size: 0.8rem; color: #444; margin-bottom: 1.5rem;">
+            eigenvalue visualization of weather data
+        </p>
+
+        <div class="search-box">
+            <input
+                type="text"
+                id="cityInput"
+                placeholder="enter city name"
+                autocomplete="off"
+            >
+            <button id="generateBtn">generate</button>
+        </div>
+
+        <div class="loading" id="loading">generating artwork...</div>
+        <div class="error" id="error"></div>
+
+        <div id="artworkContainer" class="artwork-section">
+            <img id="artwork" class="artwork" alt="Eigenvalue art">
+            <p class="info" id="timestamp"></p>
+            <p class="weather" id="weatherInfo"></p>
+            <div class="action-buttons">
+                <button id="downloadBtn">⬇ download</button>
+            </div>
+        </div>
+
+        <!-- Gallery -->
+        <div class="gallery" id="gallerySection" style="display: none;">
+            <h3>recent artworks</h3>
+            <div class="gallery-grid" id="galleryGrid"></div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer>
+        <button id="howItWorksBtn" style="background: transparent; border: none; color: #777; cursor: pointer; font-size: 0.9rem; padding: 0; text-align: left; width: 100%;">
+            <h4 style="margin: 0; display: inline;">▶ How it works</h4>
+        </button>
+        <div id="howItWorksContent" style="display: none; margin-top: 1rem;">
+            <p>
+                weathee.art converts real-time weather data into abstract visual art using eigenvalue analysis.
+                For each city, we extract weather parameters (temperature, pressure, humidity, wind, clouds),
+                embed them in a random 5×5 matrix, and sample 100,000 eigenvalues via Monte Carlo simulation.
+                The resulting eigenvalue distribution is then visualized in the complex plane as a scatter plot,
+                creating a unique pattern that reflects the weather's mathematical structure at that moment.
+            </p>
+            <p>
+                Same location, same time = same art. Different weather = different beauty.
+            </p>
+        </div>
+        <p style="margin-top: 1.2rem; font-size: 0.8rem; color: #555;">
+            Weather data from <a href="https://openweathermap.org/" target="_blank" rel="noopener">OpenWeatherMap</a> ·
+            <a href="https://github.com/lueasf/weathee" target="_blank" rel="noopener">github.com/lueasf/weathee</a>
+        </p>
+    </footer>
+
+    <script>
+        const howItWorksBtn = document.getElementById("howItWorksBtn");
+        const howItWorksContent = document.getElementById("howItWorksContent");
+
+        howItWorksBtn.addEventListener("click", () => {
+            const isOpen = howItWorksContent.style.display !== "none";
+            howItWorksContent.style.display = isOpen ? "none" : "block";
+            howItWorksBtn.querySelector("h4").textContent = (isOpen ? "▶" : "▼") + " How it works";
+        });
+    </script>
+
+    <script>
+        const cityInput = document.getElementById("cityInput");
+        const generateBtn = document.getElementById("generateBtn");
+        const downloadBtn = document.getElementById("downloadBtn");
+        const loading = document.getElementById("loading");
+        const error = document.getElementById("error");
+        const artworkContainer = document.getElementById("artworkContainer");
+        const artwork = document.getElementById("artwork");
+        const timestamp = document.getElementById("timestamp");
+        const weatherInfo = document.getElementById("weatherInfo");
+        const gallerySection = document.getElementById("gallerySection");
+        const galleryGrid = document.getElementById("galleryGrid");
+
+        let currentImage = null;
+
+        generateBtn.addEventListener("click", generate);
+        downloadBtn.addEventListener("click", downloadImage);
+        cityInput.addEventListener("keypress", (e) => {
+            if (e.key === "Enter") generate();
+        });
+
+        async function generate() {
+            const city = cityInput.value.trim();
+            if (!city) {
+                showError("Please enter a city name");
+                return;
+            }
+
+            loading.style.display = "block";
+            error.style.display = "none";
+            artworkContainer.classList.remove("visible");
+            generateBtn.disabled = true;
+
+            try {
+                const res = await fetch("/api/generate", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ city })
+                });
+
+                if (!res.ok) {
+                    const data = await res.json();
+                    throw new Error(data.error || "Generation failed");
+                }
+
+                const data = await res.json();
+                currentImage = data.image.split('/').pop();
+                artwork.src = data.image + "?t=" + Date.now();
+                timestamp.textContent = data.timestamp;
+                weatherInfo.textContent = `${data.city} — ${data.temp.toFixed(1)}°C — ${data.description}`;
+
+                artworkContainer.classList.add("visible");
+                cityInput.value = "";
+
+                // Reload gallery
+                loadGallery();
+
+            } catch (err) {
+                showError(err.message);
+            } finally {
+                loading.style.display = "none";
+                generateBtn.disabled = false;
+            }
+        }
+
+        function downloadImage() {
+            if (!currentImage) return;
+            const a = document.createElement("a");
+            a.href = `/output/${currentImage}`;
+            a.download = currentImage;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        async function loadGallery() {
+            try {
+                const res = await fetch("/api/gallery");
+                const gallery = await res.json();
+
+                if (gallery.length === 0) return;
+
+                gallerySection.style.display = "block";
+                galleryGrid.innerHTML = "";
+
+                gallery.reverse().forEach(item => {
+                    const div = document.createElement("div");
+                    div.className = "gallery-item";
+                    div.innerHTML = `
+                        <img src="/output/${item.image}?t=${Date.now()}" alt="${item.city}">
+                        <div class="gallery-item-label">${item.city}</div>
+                    `;
+                    div.addEventListener("click", () => {
+                        artwork.src = `/output/${item.image}?t=${Date.now()}`;
+                        timestamp.textContent = new Date(item.timestamp).toLocaleString();
+                        weatherInfo.textContent = `${item.city} — ${item.temp.toFixed(1)}°C — ${item.description}`;
+                        currentImage = item.image;
+                        artworkContainer.classList.add("visible");
+                        gallerySection.scrollIntoView({ behavior: "smooth", block: "end" });
+                    });
+                    galleryGrid.appendChild(div);
+                });
+            } catch (err) {
+                console.error("Failed to load gallery:", err);
+            }
+        }
+
+        function showError(msg) {
+            error.textContent = msg;
+            error.style.display = "block";
+        }
+
+        // Generate default on load
+        window.addEventListener("load", () => {
+            cityInput.value = "Paris";
+            generate();
+        });
+    </script>
+</body>
+</html>

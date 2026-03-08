@@ -1,0 +1,16 @@
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+.venv/
+venv/
+.env
+.env.local
+output/*.png
+output/*.json
+*.png
+*.jpg
+.DS_Store
+.idea/
